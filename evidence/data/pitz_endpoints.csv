@@ -1,0 +1,3 @@
+variant,iteration,cells,pressure_absolute_tolerance,pressure_relative_tolerance,pressure_linear_final_residual,inlet_m3_s,outlet_m3_s,prescribed_inlet_m3_s,relative_volume_imbalance,relative_volume_imbalance_limit,minimum_ux_m_s,status
+stock,287,12225,,,0.000115858,-0.000254,0.0002540088,0.000254,3.464566929141455e-05,1e-05,-2.555812,failed_checks
+tight_pressure,288,12225,1e-10,0,9.46287e-11,-0.000254,0.000254,0.000254,0.0,1e-05,-2.555201,pass

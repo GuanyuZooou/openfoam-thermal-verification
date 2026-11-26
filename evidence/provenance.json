@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "local_source_archives": [
+    {
+      "archive": "thermal-sweep.tar.gz",
+      "sha256": "69b13b49dd517ee25e0e34038d3ada5a7fb0ce8ac79354e288a80f1f4c1e6800",
+      "members": [
+        "conduction_n12/benchmark.json",
+        "conduction_n12/profile.csv",
+        "conduction_n12/verification.json",
+        "conduction_n24/benchmark.json",
+        "conduction_n24/profile.csv",
+        "conduction_n24/verification.json",
+        "conduction_n48/benchmark.json",
+        "conduction_n48/profile.csv",
+        "conduction_n48/verification.json",
+        "interface_n12/benchmark.json",
+        "interface_n12/profile.csv",
+        "interface_n12/verification.json",
+        "interface_n24/benchmark.json",
+        "interface_n24/profile.csv",
+        "interface_n24/verification.json",
+        "interface_n48/benchmark.json",
+        "interface_n48/profile.csv",
+        "interface_n48/verification.json",
+        "radiation_n12_e00/benchmark.json",
+        "radiation_n12_e00/profile.csv",
+        "radiation_n12_e00/verification.json",
+        "radiation_n12_e01/benchmark.json",
+        "radiation_n12_e01/profile.csv",
+        "radiation_n12_e01/verification.json",
+        "radiation_n12_e02/benchmark.json",
+        "radiation_n12_e02/profile.csv",
+        "radiation_n12_e02/verification.json",
+        "radiation_n12_e03/benchmark.json",
+        "radiation_n12_e03/profile.csv",
+        "radiation_n12_e03/verification.json",
+        "radiation_n12_e04/benchmark.json",
+        "radiation_n12_e04/profile.csv",
+        "radiation_n12_e04/verification.json",
+        "radiation_n24_e00/benchmark.json",
+        "radiation_n24_e00/profile.csv",
+        "radiation_n24_e00/verification.json",
+        "radiation_n24_e01/benchmark.json",
+        "radiation_n24_e01/profile.csv",
+        "radiation_n24_e01/verification.json",
+        "radiation_n24_e02/benchmark.json",
+        "radiation_n24_e02/profile.csv",
+        "radiation_n24_e02/verification.json",
+        "radiation_n24_e03/benchmark.json",
+        "radiation_n24_e03/profile.csv",
+        "radiation_n24_e03/verification.json",
+        "radiation_n24_e04/benchmark.json",
+        "radiation_n24_e04/profile.csv",
+        "radiation_n24_e04/verification.json",
+        "radiation_n48_e00/benchmark.json",
+        "radiation_n48_e00/profile.csv",
+        "radiation_n48_e00/verification.json",
+        "radiation_n48_e01/benchmark.json",
+        "radiation_n48_e01/profile.csv",
+        "radiation_n48_e01/verification.json",
+        "radiation_n48_e02/benchmark.json",
+        "radiation_n48_e02/profile.csv",
+        "radiation_n48_e02/verification.json",
+        "radiation_n48_e03/benchmark.json",
+        "radiation_n48_e03/profile.csv",
+        "radiation_n48_e03/verification.json",
+        "radiation_n48_e04/benchmark.json",
+        "radiation_n48_e04/profile.csv",
+        "radiation_n48_e04/verification.json",
+        "study_verification.json",
+        "summary.csv"
+      ]
+    },
+    {
+      "archive": "flow-tutorials.tar.gz",
+      "sha256": "c280556a9b0f5a5cfd0f22234194cdbd0e2ecdd99ae94d922cf3c5062b1b0025",
+      "members": [
+        "pitzDailySteady/postProcessing/avidInlet/1/surfaceFieldValue.dat",
+        "pitzDailySteady/postProcessing/avidOutlet/1/surfaceFieldValue.dat",
+        "pitzDailySteady/verification.json",
+        "planarPoiseuille/poiseuille_probe.csv",
+        "planarPoiseuille/poiseuille_profile.csv",
+        "planarPoiseuille/verification.json"
+      ]
+    },
+    {
+      "archive": "pitz-pressure.tar.gz",
+      "sha256": "24de1612e3b8323b954d1c4ebf05e25e3ba82d32446ee74f285d0051e6e3c12b",
+      "members": [
+        "pitzDailySteady/postProcessing/avidInlet/288/surfaceFieldValue.dat",
+        "pitzDailySteady/postProcessing/avidOutlet/288/surfaceFieldValue.dat",
+        "pitzDailySteady/verification.json"
+      ]
+    },
+    {
+      "archive": "cooling-cylinder.tar.gz",
+      "sha256": "1905e67a1e785f864c397a94bfe0293e2fb10eebce05ed141845b4b6d7c400eb",
+      "members": [
+        "coolingCylinder2D/postProcessing/fluid/avidFluidHeat/0.01/wallHeatFlux.dat",
+        "coolingCylinder2D/postProcessing/solid/avidSolidHeat/0.01/wallHeatFlux.dat",
+        "coolingCylinder2D/postProcessing/solid/avidSolidT/0.01/volFieldValue.dat",
+        "coolingCylinder2D/verification.json"
+      ]
+    },
+    {
+      "archive": "fvdom-stock-startup.tar.gz",
+      "sha256": "faf9ab79f1e9fa51ba53384ccdf40323d43616c3027ce00710e84f80adbaad10",
+      "members": [
+        "verification.json"
+      ]
+    },
+    {
+      "archive": "fvdom-coarse.tar.gz",
+      "sha256": "fb669ae20de3ee985c66403468e9d0154a7ac5258290a03e042061667f47ba21",
+      "members": [
+        "hotRadiationRoomFvDOM/postProcessing/avidTotalWallHeat/1/wallHeatFlux.dat",
+        "hotRadiationRoomFvDOM/verification.json"
+      ]
+    },
+    {
+      "archive": "fvdom-continuation.tar.gz",
+      "sha256": "e5fdc5f403f9cae076abe6e60937f47fc8df6d39a9b943750f39820edb6959c7",
+      "members": [
+        "hotRadiationRoomFvDOM/postProcessing/avidTotalWallHeat/639/wallHeatFlux.dat",
+        "hotRadiationRoomFvDOM/verification.json"
+      ]
+    }
+  ]
+}

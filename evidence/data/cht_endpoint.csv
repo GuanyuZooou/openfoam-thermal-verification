@@ -1,0 +1,2 @@
+status,fluid_cells,solid_cells,sample_time_s,fluid_mass_closure_relative,solid_volume_m3,solid_mean_temperature_K,fluid_interface_average_K,solid_interface_average_K,interface_average_difference_K,heat_into_fluid_W,heat_into_solid_W,interface_heat_closure_relative,solid_volumetric_heat_input_W,solid_thermal_storage_W,solid_energy_closure_relative
+pass,2100,945,7.0,7.513599715621013e-09,3.91981735e-07,334.093546,333.708437,333.708404,3.300000003036985e-05,18.5066242,-18.5137909,0.00038710062346005445,19.599086749999998,1.0852658594633227,1.530200720969003e-06

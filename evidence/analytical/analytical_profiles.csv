@@ -1,0 +1,9 @@
+case,emissivity,region,x_m,reference_K
+conduction,,slab,0,400
+conduction,,slab,0.1,300.0
+interface,,leftSolid,0,400
+interface,,leftSolid,0.04,385.7142857142857
+interface,,rightSolid,0.04,385.7142857142857
+interface,,rightSolid,0.1,300.0
+radiation,0.8,slab,0,600
+radiation,0.8,slab,0.1,488.845241664322

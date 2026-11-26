@@ -1,0 +1,4 @@
+variant,iteration,cells,angular_directions,minimum_gas_temperature_K,maximum_gas_temperature_K,box_power_into_gas_W,other_walls_power_into_gas_W,relative_energy_imbalance,relative_energy_imbalance_limit,enthalpy_linear_final_residual,status
+stock_startup,,104000,60,,,,,,0.05,,incomplete
+coarse_initial,638,1192,8,303.2566,313.9388,9766.022,-8989.057,0.07955798174527978,0.05,3.25725e-06,failed_checks
+coarse_continued,1389,1192,8,303.9782,314.7857,9753.086,-9663.513,0.009184067483871176,0.05,3.2895e-07,pass

@@ -1,0 +1,12 @@
+{
+  "distribution": "OpenFOAM Foundation",
+  "foam_version": "13",
+  "debian_package": "openfoam13",
+  "package_version": "20260624",
+  "ubuntu_version": "24.04",
+  "ubuntu_codename": "noble",
+  "architecture": "amd64",
+  "source_tag": "20260624",
+  "source_commit": "18870c24d21c6b982e2cdec27b2f59738cca5f90",
+  "package_sha256": "75cb48bb7aee5907fb449ff4b520cbbef5e095c867d8c7320a6ca976aca62791"
+}

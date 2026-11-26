@@ -1,0 +1,2 @@
+status,cells,sample_time_s,planned_end_time_s,probe_cell_centre_y_m,positive_probe_sample_count,probe_reference_peak_time_s,probe_max_error_m_s,probe_rmse_m_s,profile_max_error_m_s,velocity_error_tolerance_m_s,maximum_cyclic_imbalance_m3_s
+pass,40,3.0,3,0.97698677,600,2.2,0.09842706863158135,0.06205712418880634,0.023074655273704003,0.14751537634728581,0.0
