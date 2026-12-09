@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OpenFOAM 双语案例，展示解析基准对照、能量收支，以及两个算例调整求解设置前后的独立守恒检查。">
+  <meta name="theme-color" content="#f5f2e9">
+  <title>OpenFOAM 传热仿真验证 | Guanyu Zou</title>
+  <link rel="canonical" href="https://guanyuzooou.github.io/openfoam-thermal-verification/zh-cn.html">
+  <link rel="alternate" hreflang="en" href="https://guanyuzooou.github.io/openfoam-thermal-verification/">
+  <link rel="alternate" hreflang="zh-CN" href="https://guanyuzooou.github.io/openfoam-thermal-verification/zh-cn.html">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/case-study.css">
+  <script src="assets/case-study.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳转到正文</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="site-name" href="zh-cn.html">OpenFOAM 传热仿真验证</a>
+      <a class="locale" href="./" hreflang="en" lang="en" data-locale>English</a>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap hero">
+      <div>
+        <p class="byline">Guanyu Zou · 计算建模</p>
+        <h1>怎样判断一次<wbr>传热仿真是否可信？</h1>
+        <p class="lead">我在材料传热的有限元研究中养成了用独立证据检查模型的习惯。我想在 OpenFOAM 中用有限体积法检验同一个问题：怎样判断一次仿真的结果可以采用？简单算例用独立解对照，耦合算例则核算进入系统的热量和质量去了哪里。</p>
+        <div class="hero-actions">
+          <a class="primary" href="#room">查看辐射房间的两次计算</a>
+          <a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/REPORT.md">技术报告（英文）</a>
+        </div>
+      </div>
+      <aside class="outcome" aria-labelledby="outcome-label">
+        <h2 id="outcome-label">粗网格 fvDOM 房间的壁面能量不平衡</h2>
+        <dl class="outcome-grid">
+          <div>
+            <dt>初次计算</dt>
+            <dd><a class="failed-value" href="#room-initial">7.96%</a><small>未达到 5% 的验收要求</small></dd>
+          </div>
+          <div>
+            <dt>续算</dt>
+            <dd><a class="passed-value" href="#room-continued">0.918%</a><small>通过 5% 的验收要求</small></dd>
+          </div>
+        </dl>
+        <p>两次均为 1,192 个网格单元、8 个辐射方向。</p>
+      </aside>
+    </div>
+    <nav class="wrap case-nav" aria-label="案例导航">
+      <ul><li><a href="#room">辐射房间</a></li><li><a href="#step">后向台阶</a></li><li><a href="#slabs">平板基准</a></li><li><a href="#cylinder">瞬态圆柱</a></li><li><a href="#workflow">验证流程</a></li><li><a href="#scope">适用边界</a></li></ul>
+    </nav>
+
+    <section class="wrap section" id="room" data-section tabindex="-1">
+      <h2>为什么辐射房间停算后仍未通过检查？</h2>
+      <p class="prose">房间算例用有限体积离散坐标法（fvDOM）模拟参与性介质中的辐射。我想知道热源箱输入的功率能否由各壁面的收支解释。独立检查将带符号的壁面功率求和，再把净功率的绝对值除以所有正功率之和。验收限值为 5%。</p>
+      <div class="checkpoint-nav">
+        <a href="#room-initial">查看未通过的终点</a>
+        <a href="#room-continued">查看续算终点</a>
+      </div>
+      <div class="checkpoints">
+        <article class="checkpoint initial" id="room-initial" tabindex="-1">
+          <p class="status">未达到 5% 的验收要求</p>
+          <h3>第 638 次迭代 · 7.96%</h3>
+          <p>原有设置的焓方程外迭代残差目标为 10⁻³，迭代上限为 1,000。求解器满足停止条件时，能量收支仍未通过。此时焓方程线性求解的终残差为 3.26 × 10⁻⁶，这是衡量方程求解的另一项指标。</p>
+        </article>
+        <article class="checkpoint continued" id="room-continued" tabindex="-1">
+          <p class="status">通过 5% 的验收要求</p>
+          <h3>第 1,389 次迭代 · 0.918%</h3>
+          <p>从第 638 次迭代的检查点续算，将焓方程外迭代残差目标收紧至 10⁻⁴，并把迭代上限提高到 1,600。续算后重新核算带符号的功率，仍按 5% 的限值验收。</p>
+        </article>
+      </div>
+      <figure class="plot">
+          <a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/figures/fvdom-continuation/hotRadiationRoomFvDOM-conservation.svg" class="plot-image">
+            <img src="assets/room-continuation.png" width="1323" height="763" loading="lazy" decoding="async" alt="房间续算期间的带符号功率。虚线表示净功率，随迭代推进而下降。">
+          </a>
+          <p class="plot-fallback" hidden>图表未能加载。下方可以打开 SVG 原图及源数据。</p>
+          <figcaption>续算期间流入气体的带符号热功率。虚线为净功率，随迭代推进趋向稳态闭合。终点处热源箱供热 9.753 kW，其余壁面共带走 9.664 kW。</figcaption>
+        </figure>
+      <ul class="source-links"><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/figures/fvdom-continuation/hotRadiationRoomFvDOM-conservation.svg">续算原图（SVG）</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/data/radiation_endpoints.csv">终点 CSV</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/data/radiation_wall_history.csv">壁面功率历程</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/figures/fvdom/hotRadiationRoomFvDOM-conservation.png">初次未通过的原图</a></li></ul>
+    </section>
+
+    <section class="wrap section" id="step" data-section tabindex="-1">
+      <h2>收紧压力求解后，后向台阶的收支有何变化？</h2>
+      <p class="prose">原版算例在第 287 次迭代停止，进出口相对体积流量不平衡为 <strong>3.46 × 10⁻⁵</strong>，高于 <strong>10⁻⁵</strong> 的限值。这个指标将进出口带符号体积流量之和取绝对值，再除以指定的入口体积流量。</p>
+      <p class="prose">重启时，压力求解的绝对容差收紧到 <strong>10⁻¹⁰</strong>，相对容差设为 <strong>0</strong>。再迭代一次后通过原有验收标准，进出口流量在记录精度下大小相等、符号相反。</p>
+      <ul class="source-links"><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/data/pitz_endpoints.csv">终点 CSV</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/data/pitz_flux_history.csv">带符号的流量历程</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/figures/flow/pitzDailySteady-conservation.png">原版计算图</a></li></ul>
+    </section>
+
+    <section class="wrap section split" id="slabs" data-section tabindex="-1">
+      <div>
+        <h2>怎样核查导热与表面辐射？</h2>
+        <p>我从三个稳态平板入手，分别考察均质导热、双材料完全结合界面的导热，以及灰体表面辐射。独立解分别来自傅里叶导热定律、串联热阻，以及导热功率与斯特藩–玻尔兹曼表面辐射功率之间的平衡。</p>
+        <p>网格和发射率扫描的 <strong>21 组算例全部通过</strong>。在这些理想平板算例中，单元温度的最大绝对误差为 <strong>2.17 × 10⁻⁸ K</strong>。</p>
+      </div>
+      <div>
+        <figure class="plot">
+          <a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/figures/thermal-sweep/radiation-emissivity-sweep.svg" class="plot-image">
+            <img src="assets/slab-emissivity.png" width="1323" height="783" loading="lazy" decoding="async" alt="向外散热功率随发射率增大。48 个轴向单元的仿真结果在五个发射率取值上与独立解重合。">
+          </a>
+          <p class="plot-fallback" hidden>图表未能加载。下方可以打开 SVG 原图及源数据。</p>
+          <figcaption>五个发射率取值对应的平板辐射功率。标记为 48 个轴向单元的 OpenFOAM 结果，与相同发射率下的独立解对照。</figcaption>
+        </figure>
+        <ul class="source-links"><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/figures/thermal-sweep/radiation-emissivity-sweep.svg">原图（SVG）</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/data/thermal_sweep.csv">扫描 CSV</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/docs/verification-primer.md">参考解推导（英文）</a></li></ul>
+      </div>
+    </section>
+
+    <section class="wrap section split" id="cylinder" data-section tabindex="-1">
+      <div>
+        <h2>瞬态流固耦合中，输入的热量去了哪里？</h2>
+        <p>共轭传热算例中，热源在 <strong>7 s</strong> 时向固体圆柱输入 <strong>19.60 W</strong>。其中 <strong>18.51 W</strong> 经流固界面流出，<strong>1.09 W</strong> 用于固体升温。计入储热后，固体相对能量不平衡为 <strong>1.53 × 10⁻⁶</strong>。</p>
+        <p>储热率由实际固体网格体积和温度的后向差分计算。流体侧的界面热功率单独积分，用来核查流固耦合。</p>
+      </div>
+      <div>
+        <figure class="plot">
+          <a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/figures/cht/coolingCylinder2D-conservation.svg" class="plot-image">
+            <img src="assets/cylinder-budget.png" width="1323" height="763" loading="lazy" decoding="async" alt="圆柱热源输入保持恒定。随着固体储热率下降，穿过流固界面的传热功率上升。">
+          </a>
+          <p class="plot-fallback" hidden>图表未能加载。下方可以打开 SVG 原图及源数据。</p>
+          <figcaption>前 7 s 的热源输入、固体储热率和两侧独立积分的界面热功率。在图示尺度下，流体侧与固体侧的传热曲线近乎重合。</figcaption>
+        </figure>
+        <ul class="source-links"><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/figures/cht/coolingCylinder2D-conservation.svg">原图（SVG）</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/data/cht_endpoint.csv">7 s 终点 CSV</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/data/cht_energy_history.csv">功率历程</a></li></ul>
+      </div>
+    </section>
+
+    <section class="wrap section" id="workflow" data-section tabindex="-1">
+      <h2>一套可以复用的工程流程</h2>
+      <ol class="workflow"><li>定义物理问题</li><li>建立参考解或收支方程</li><li>设定验收标准</li><li>运行并记录</li><li>检查网格、残差、场量和守恒</li><li>诊断未通过项</li><li>调整并复核</li><li>归档证据</li></ol>
+      <p class="prose">版本锁文件记录 OpenFOAM 软件包及上游教程修订版本。Python 运行脚本准备算例、收集诊断并写出 <code>verification.json</code>。公开 CSV 可以追溯到归档的哈希和其中的文件路径，便于对比初次计算与复算记录。</p>
+      <ul class="source-links"><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/environment/openfoam-lock.json">环境锁文件</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/scripts/run.py">Python 运行脚本</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/provenance.json">归档来源清单</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/docs/reproduce.md">复现指南（英文）</a></li></ul>
+    </section>
+
+    <section class="wrap section" id="scope" data-section tabindex="-1">
+      <h2>这些证据能支持什么结论？</h2>
+      <dl class="scope">
+        <div><dt>数值验证</dt><dd>平板基准和黏弹性泊肃叶流的前 3 s 检查数值结果与独立解是否一致。极小的平板误差适用于正交网格上的理想化温度剖面。复杂模型的预测精度需要另外评估。</dd></div>
+        <div><dt>物理一致性</dt><dd>圆柱、后向台阶和房间的审计检查已测试工况下的守恒。圆柱采用 0.01 s 时间步。104,000 个单元、60 个辐射方向的房间模型仅完成网格检查和求解启动。房间网格与角度离散收敛、瞬态结果的时间步敏感性仍待研究。</dd></div>
+        <div><dt>实验验证</dt><dd>模型预测与实测数据的对照仍待开展。</dd></div>
+      </dl>
+      <ul class="source-links"><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/data/poiseuille_endpoint.csv">泊肃叶流终点 CSV</a></li></ul>
+    </section>
+
+    <section class="wrap section" id="contributions" data-section tabindex="-1">
+      <h2>我的贡献与 AI 的使用</h2>
+      <p class="prose">我基于自己的有限元建模背景发起项目、界定范围，明确算例的推进顺序、复现要求以及独立参考解和守恒检查的目标，并决定公开发布。</p>
+      <p class="prose">Codex 协助选择和实现算例变体及求解设置调整、编写 Python 代码、执行锁定环境中的计算、核查数值输出并整理公开证据。官方算例及求解器由 OpenFOAM Foundation 提供。</p>
+      <ul class="source-links">
+        <li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/main/README.zh-CN.md">完整贡献说明</a></li>
+        <li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/THIRD_PARTY.md">第三方署名（英文）</a></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>代码、数据与方法</p>
+      <ul class="source-links">
+        <li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/main/README.zh-CN.md">GitHub 中文 README</a></li>
+        <li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/REPORT.md">技术报告（英文）</a></li>
+        <li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/README.md">证据索引（英文）</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

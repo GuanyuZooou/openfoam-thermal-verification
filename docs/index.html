@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A bilingual OpenFOAM case study on analytical benchmarks, energy budgets, and two solver restarts checked against independent conservation criteria.">
+  <meta name="theme-color" content="#f5f2e9">
+  <title>OpenFOAM Thermal Verification | Guanyu Zou</title>
+  <link rel="canonical" href="https://guanyuzooou.github.io/openfoam-thermal-verification/">
+  <link rel="alternate" hreflang="en" href="https://guanyuzooou.github.io/openfoam-thermal-verification/">
+  <link rel="alternate" hreflang="zh-CN" href="https://guanyuzooou.github.io/openfoam-thermal-verification/zh-cn.html">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/case-study.css">
+  <script src="assets/case-study.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="site-name" href="./">OpenFOAM Thermal Verification</a>
+      <a class="locale" href="zh-cn.html" hreflang="zh-CN" lang="zh-CN" data-locale>简体中文</a>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap hero">
+      <div>
+        <p class="byline">Guanyu Zou · Computational modelling</p>
+        <h1>When can I trust a heat-transfer simulation?</h1>
+        <p class="lead">My research in finite-element heat-transfer modelling led me to a question I wanted to test in OpenFOAM: when is a finite-volume result good enough to use? I compared simple cases with independent solutions and checked how coupled models accounted for heat and mass.</p>
+        <div class="hero-actions">
+          <a class="primary" href="#room">Inspect the room’s two checkpoints</a>
+          <a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/REPORT.md">Technical report</a>
+        </div>
+      </div>
+      <aside class="outcome" aria-labelledby="outcome-label">
+        <h2 id="outcome-label">Wall-energy imbalance in the coarse fvDOM room</h2>
+        <dl class="outcome-grid">
+          <div>
+            <dt>Initial solve</dt>
+            <dd><a class="failed-value" href="#room-initial">7.96%</a><small>Failed the 5% limit</small></dd>
+          </div>
+          <div>
+            <dt>Continued solve</dt>
+            <dd><a class="passed-value" href="#room-continued">0.918%</a><small>Passed the 5% limit</small></dd>
+          </div>
+        </dl>
+        <p>Same 1,192 cells and eight radiation directions.</p>
+      </aside>
+    </div>
+    <nav class="wrap case-nav" aria-label="Case study sections">
+      <ul><li><a href="#room">Radiating room</a></li><li><a href="#step">Backward-facing step</a></li><li><a href="#slabs">Slab benchmarks</a></li><li><a href="#cylinder">Transient cylinder</a></li><li><a href="#workflow">Workflow</a></li><li><a href="#scope">Scope</a></li></ul>
+    </nav>
+
+    <section class="wrap section" id="room" data-section tabindex="-1">
+      <h2>Why did the radiating room fail after the solver stopped?</h2>
+      <p class="prose">The room model uses the finite-volume discrete ordinates method (fvDOM) for radiation through a participating medium. I wanted to know whether the heating supplied by the hot box was accounted for at the walls. The independent check sums signed wall powers, takes the absolute value of the net power and divides it by the sum of positive wall powers. The acceptance limit is 5%.</p>
+      <div class="checkpoint-nav">
+        <a href="#room-initial">Inspect the failed checkpoint</a>
+        <a href="#room-continued">Inspect the continuation</a>
+      </div>
+      <div class="checkpoints">
+        <article class="checkpoint initial" id="room-initial" tabindex="-1">
+          <p class="status">Failed the 5% limit</p>
+          <h3>7.96% at iteration 638</h3>
+          <p>The stock outer enthalpy target was 10⁻³ and the run allowed up to 1,000 iterations. The stopping criterion was met. The balance still failed. The final linear enthalpy residual was 3.26 × 10⁻⁶, a measure of the equation solve.</p>
+        </article>
+        <article class="checkpoint continued" id="room-continued" tabindex="-1">
+          <p class="status">Passed the 5% limit</p>
+          <h3>0.918% at iteration 1,389</h3>
+          <p>The follow-up restarted from iteration 638. It tightened the outer enthalpy target to 10⁻⁴ and raised the cap to 1,600. The signed powers were checked again against the same 5% limit.</p>
+        </article>
+      </div>
+      <figure class="plot">
+          <a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/figures/fvdom-continuation/hotRadiationRoomFvDOM-conservation.svg" class="plot-image">
+            <img src="assets/room-continuation.png" width="1323" height="763" loading="lazy" decoding="async" alt="Signed powers in the continued room solve. The dashed net-power curve falls as iteration progresses.">
+          </a>
+          <p class="plot-fallback" hidden>The plot did not load. Its SVG and source data are linked below.</p>
+          <figcaption>Signed thermal power into the gas during the continuation. The net power (dashed line) falls as the enclosure approaches steady energy closure. At the endpoint, the hot box supplied 9.753 kW and the other walls removed 9.664 kW in total.</figcaption>
+        </figure>
+      <ul class="source-links"><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/figures/fvdom-continuation/hotRadiationRoomFvDOM-conservation.svg">Continuation figure (SVG)</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/data/radiation_endpoints.csv">Endpoint CSV</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/data/radiation_wall_history.csv">Wall-power history</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/figures/fvdom/hotRadiationRoomFvDOM-conservation.png">Original failed run (figure)</a></li></ul>
+    </section>
+
+    <section class="wrap section" id="step" data-section tabindex="-1">
+      <h2>What did a tighter pressure solve change at the backward-facing step?</h2>
+      <p class="prose">The stock case stopped at iteration 287 with a relative volume imbalance of <strong>3.46 × 10⁻⁵</strong>, above the <strong>10⁻⁵</strong> limit. The check takes the magnitude of the sum of the signed inlet and outlet volume flows and divides it by the prescribed inlet flow.</p>
+      <p class="prose">The restart tightened the pressure solver’s absolute tolerance to <strong>10⁻¹⁰</strong> and set its relative tolerance to <strong>0</strong>. It passed the original gate one iteration later. The inlet and outlet flows were equal and opposite at the recorded precision.</p>
+      <ul class="source-links"><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/data/pitz_endpoints.csv">Endpoint CSV</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/data/pitz_flux_history.csv">Signed flow history</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/figures/flow/pitzDailySteady-conservation.png">Stock run figure</a></li></ul>
+    </section>
+
+    <section class="wrap section split" id="slabs" data-section tabindex="-1">
+      <div>
+        <h2>How do I check conduction and surface radiation?</h2>
+        <p>I started with three steady slabs that isolate different parts of the model: homogeneous conduction, a perfectly bonded two-solid interface, and a grey radiating surface. The independent references use Fourier’s law, thermal resistances in series, and the balance between conducted power and Stefan–Boltzmann surface power.</p>
+        <p><strong>All 21 runs passed</strong> across the mesh and emissivity sweep. The maximum absolute cell-temperature error was <strong>2.17 × 10⁻⁸ K</strong> for these idealized slabs.</p>
+      </div>
+      <div>
+        <figure class="plot">
+          <a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/figures/thermal-sweep/radiation-emissivity-sweep.svg" class="plot-image">
+            <img src="assets/slab-emissivity.png" width="1323" height="783" loading="lazy" decoding="async" alt="Outward power increases with emissivity. OpenFOAM results on 48 axial cells overlap the independent reference at the five tested emissivities.">
+          </a>
+          <p class="plot-fallback" hidden>The plot did not load. Its SVG and source data are linked below.</p>
+          <figcaption>Radiating-slab power at five emissivities. The OpenFOAM markers use 48 axial cells and are plotted against the independent reference evaluated at the same emissivities.</figcaption>
+        </figure>
+        <ul class="source-links"><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/figures/thermal-sweep/radiation-emissivity-sweep.svg">Original figure (SVG)</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/data/thermal_sweep.csv">Sweep CSV</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/docs/verification-primer.md">Reference derivations</a></li></ul>
+      </div>
+    </section>
+
+    <section class="wrap section split" id="cylinder" data-section tabindex="-1">
+      <div>
+        <h2>Where does the heat go in a transient fluid–solid model?</h2>
+        <p>At <strong>7 s</strong> in this conjugate heat transfer case, a source supplies <strong>19.60 W</strong> to the solid cylinder. <strong>18.51 W</strong> leaves through the fluid–solid interface and <strong>1.09 W</strong> goes into raising the solid’s temperature. Including storage yields a relative solid-energy imbalance of <strong>1.53 × 10⁻⁶</strong>.</p>
+        <p>The storage rate uses the simulated solid volume and a backward temperature difference. Interface heat transfer is integrated separately on the fluid side to check the coupling.</p>
+      </div>
+      <div>
+        <figure class="plot">
+          <a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/figures/cht/coolingCylinder2D-conservation.svg" class="plot-image">
+            <img src="assets/cylinder-budget.png" width="1323" height="763" loading="lazy" decoding="async" alt="Cylinder heat source stays constant while the solid storage rate falls and heat transfer across the fluid–solid interface grows.">
+          </a>
+          <p class="plot-fallback" hidden>The plot did not load. Its SVG and source data are linked below.</p>
+          <figcaption>Heat input, thermal storage and the two independently integrated interface powers over the 7 s window. The fluid-side and solid-side transfer curves nearly overlap at the scale of the plot.</figcaption>
+        </figure>
+        <ul class="source-links"><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/figures/cht/coolingCylinder2D-conservation.svg">Original figure (SVG)</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/data/cht_endpoint.csv">7 s endpoint CSV</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/data/cht_energy_history.csv">Power history</a></li></ul>
+      </div>
+    </section>
+
+    <section class="wrap section" id="workflow" data-section tabindex="-1">
+      <h2>A workflow I can reuse</h2>
+      <ol class="workflow"><li>Define the physical problem</li><li>Derive a reference or budget</li><li>Set acceptance criteria</li><li>Run and record</li><li>Check mesh, residuals, fields and balances</li><li>Diagnose a failed check</li><li>Adjust and recheck</li><li>Archive the evidence</li></ol>
+      <p class="prose">A version lock identifies the OpenFOAM package and upstream tutorial revision. The Python runner stages cases, captures diagnostics and writes <code>verification.json</code>. The public CSVs trace back to archive hashes and member paths, keeping the original and follow-up evidence available for comparison.</p>
+      <ul class="source-links"><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/environment/openfoam-lock.json">Environment lock</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/scripts/run.py">Python runner</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/provenance.json">Archive provenance</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/docs/reproduce.md">Reproduction guide</a></li></ul>
+    </section>
+
+    <section class="wrap section" id="scope" data-section tabindex="-1">
+      <h2>What the evidence supports</h2>
+      <dl class="scope">
+        <div><dt>Numerical verification</dt><dd>The slab cases and the first 3 s of viscoelastic Poiseuille flow check agreement with independent solutions. The very small slab errors apply to idealized profiles on orthogonal meshes. Accuracy in more complex models requires separate evidence.</dd></div>
+        <div><dt>Physical consistency</dt><dd>The cylinder, step and room audits check conservation in their tested configurations. The cylinder used a 0.01 s time step. The 104,000-cell, 60-direction room reached mesh checks and solver startup. Room mesh and angular convergence and transient time-step sensitivity remain open.</dd></div>
+        <div><dt>Experimental validation</dt><dd>Comparison with physical measurements remains outstanding.</dd></div>
+      </dl>
+      <ul class="source-links"><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/data/poiseuille_endpoint.csv">Poiseuille endpoint CSV</a></li></ul>
+    </section>
+
+    <section class="wrap section" id="contributions" data-section tabindex="-1">
+      <h2>My role and how I used AI</h2>
+      <p class="prose">I initiated and scoped the study from my finite-element background. I set the goals for the case progression, reproducibility, independent references and conservation checks, and directed the public release.</p>
+      <p class="prose">Codex assisted with choosing and implementing case variants and solver changes, writing the Python code, running the pinned cases, checking the numerical outputs and preparing the public evidence. The official cases and solver come from the OpenFOAM Foundation.</p>
+      <ul class="source-links">
+        <li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/main/README.md">Full contribution note</a></li>
+        <li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/THIRD_PARTY.md">Third-party attribution</a></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Code, data and methods</p>
+      <ul class="source-links">
+        <li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/main/README.md">GitHub README</a></li>
+        <li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/REPORT.md">Technical report</a></li>
+        <li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/README.md">Evidence index</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
